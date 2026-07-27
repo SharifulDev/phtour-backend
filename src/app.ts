@@ -1,27 +1,23 @@
-import express, { Application, NextFunction, Request, Response } from "express";
+import express, { NextFunction, Request, Response } from "express";
 import cors from "cors";
-import {  router } from "./app/modules/routes";
-import { globalErrorHandler } from "./app/middlewares/globalhandler";
-import NotFound from "./app/middlewares/NotFound";
+import userRoutes from "./app/modules/users/user.routes";
+import { configEnviroment } from "./config/env";
+import { globalErorHandler } from "./app/middlewared/globalErrorHandler";
+import { notFound } from "./app/middlewared/notfound";
+import routing from "./app/modules/ModuleRoutes/module.routes";
 
-const app: Application = express();
 
-// Parsers
+const app = express();
 app.use(express.json());
 app.use(cors());
 
-// Routes
-app.use("/api/v1", router);
+app.use("/api/v1/", routing);
 
-// Test Route
-app.get("/", (req: Request, res: Response) => {
-  res.status(200).json({
-    success: true,
-    message: "Welcome to Tour Management System Backend",
-  });
+
+app.get("/", (req, res) => {
+  res.send("Tour Management API 🚀");
 });
 
-app.use(globalErrorHandler);
-app.use(NotFound);
-
+app.use(globalErorHandler)
+app.use(notFound)
 export default app;

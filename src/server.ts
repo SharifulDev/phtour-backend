@@ -1,75 +1,119 @@
-import app from "./app";
-import mongoose from "mongoose";
 import { Server } from "http";
-import { envVars } from "./app/config/config";
+import mongoose from "mongoose";
+import app from "./app";
+import { configEnviroment } from "./config/env";
+import { seedSuperAdmin } from "./app/utils/seedSuperAdmin";
 
 let server: Server;
 
-const startServer = async () => {
-  try {
-    await mongoose.connect(envVars.DB_URL);
-
-    console.log("Connected to DB!!");
-
-    server = app.listen(envVars.PORT, () => {
-      console.log("Server is listening to port "+ envVars.PORT);
-    });
-  } catch (error) {
-    console.log(error);
-  }
-};
-
-startServer();
-
+// ======================================================
+// Handle Uncaught Exceptions (Synchronous Errors)
+// ======================================================
 process.on("uncaughtException", (err) => {
-  try {
-    console.log("Uncaught Exception! Shutting down...");
-    console.log(err.name, err.message);
-    server.close(() => {
-      process.exit(1);
-    });
-  } catch (error) {
-    console.log(error);
-  }
+  console.error("💥 Uncaught Exception! Shutting down...");
+
+  console.error("Name:", err.name);
+  console.error("Message:", err.message);
+  console.error(err.stack);
 
   process.exit(1);
 });
 
-process.on("unhandledRejection", () => {
-    try {
-      console.log("Unhandle Rejection! Shutting down...");
-      server.close(() => {
-        process.exit(1);
-      });
-    } catch (error) {
-      console.log(error);
-    }
-  
-    process.exit(1);
-  });
+// ======================================================
+// Start Server
+// ======================================================
+const startServer = async () => {
+  try {
+    // Connect Database
+    await mongoose.connect(
+      configEnviroment.DB_URL,
+    );
 
-  process.on("SIGTERM", () => {
-    try {
-      console.log("Unhandle Rejection! Shutting down...");
-      server.close(() => {
-        process.exit(1);
-      });
-    } catch (error) {
-      console.log(error);
-    }
-  
-    process.exit(1);
-  });
+    console.log("✅ MongoDB Connected");
 
-  process.on("SIGINT", () => {
-    try {
-      console.log("Manual Shutting down...");
-      server.close(() => {
-        process.exit(1);
-      });
-    } catch (error) {
-      console.log(error);
-    }
-  
+    // Start Express Server
+    server = app.listen(configEnviroment.PORT, () => {
+      console.log(`🚀 Server is running on port ${configEnviroment.PORT}`);
+    });
+  } catch (err) {
+    console.error("❌ Failed to start server");
+    console.error(err);
+
     process.exit(1);
-  });
+  }
+};
+
+(async()=>{
+ await startServer();
+ await seedSuperAdmin()
+})()
+
+
+
+// ======================================================
+// Handle Unhandled Promise Rejections (Async Errors)
+// ======================================================
+process.on("unhandledRejection", (reason) => {
+  console.error("💥 Unhandled Rejection! Shutting down...");
+
+  console.error(reason);
+
+  if (server) {
+    server.close(async () => {
+      try {
+        await mongoose.connection.close();
+        console.log("📦 MongoDB connection closed.");
+      } finally {
+        process.exit(1);
+      }
+    });
+  } else {
+    process.exit(1);
+  }
+});
+
+// ======================================================
+// Graceful Shutdown (SIGTERM)
+// e.g. Docker, Railway, Render, Kubernetes
+// ======================================================
+process.on("SIGTERM", () => {
+  console.log("👋 SIGTERM received.");
+
+  if (server) {
+    server.close(async () => {
+      console.log("🛑 HTTP Server closed.");
+
+      try {
+        await mongoose.connection.close();
+        console.log("📦 MongoDB connection closed.");
+      } finally {
+        process.exit(0);
+      }
+    });
+  } else {
+    process.exit(0);
+  }
+});
+
+// ======================================================
+// Graceful Shutdown (Ctrl + C)
+// ======================================================
+process.on("SIGINT", () => {
+  console.log("👋 SIGINT received.");
+
+  if (server) {
+    server.close(async () => {
+      console.log("🛑 HTTP Server closed.");
+
+      try {
+        await mongoose.connection.close();
+        console.log("📦 MongoDB connection closed.");
+      } finally {
+        process.exit(0);
+      }
+    });
+  } else {
+    process.exit(0);
+  }
+});
+

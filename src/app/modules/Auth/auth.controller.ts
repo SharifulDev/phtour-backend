@@ -1,22 +1,23 @@
 import { NextFunction, Request, Response } from "express";
-import httpStatus from "http-status-codes";
-import { catchAsync } from "../../utils/catchAsync";
+import { getStatusCode, StatusCodes } from "http-status-codes";
 import { sendResponse } from "../../utils/sendResponse";
-import { AuthServices } from "./auth.service";
+import { authentication } from "./auth.service";
+import { useAsyncHandler } from "../../utils/useAsync";
 
 
-const credentialsLogin = catchAsync(
-  async (req: Request, res: Response, next: NextFunction) => {
-    const loginInfo = await AuthServices.credentialsLogin(req.body);
-    sendResponse(res, {
-      success: true,
-      statusCode: httpStatus.OK,
-      message: "User Logged In Successfully",
-      data: loginInfo,
-    });
-  }
+
+
+export const loginUser = useAsyncHandler(async (req: Request, res: Response) => {
+  const result = await authentication.credentialLogin(req.body);
+
+  sendResponse(res, {
+    status: StatusCodes.OK,
+    message: "User Logged Successfully",
+    data: result
+  });
+}
 );
 
-export const AuthControllers = {
-  credentialsLogin,
-};
+export const authController = {
+    loginUser
+}

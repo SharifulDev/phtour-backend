@@ -6,7 +6,7 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "ts-node-dev --respawn --transpile-only ./src/server.ts",
-    "lint": "eslint ."
+    "lint": "npx eslint ./src --ext .ts"
   },
   "keywords": [],
   "author": "",
@@ -20,16 +20,19 @@
     "@types/express": "^5.0.6",
     "@types/http-status": "^0.2.30",
     "@types/jsonwebtoken": "^9.0.10",
-    "eslint": "^10.5.0",
+    "eslint": "^10.6.0",
     "ts-node-dev": "^2.0.0",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.61.0"
+    "typescript-eslint": "^8.62.1"
   },
   "dependencies": {
+    "@types/bcryptjs": "^2.4.6",
     "bcrypt": "^6.0.0",
+    "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
+    "http-status-code": "^2.1.0",
     "http-status-codes": "^2.3.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.7.0",

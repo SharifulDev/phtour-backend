@@ -1,29 +1,19 @@
 import { Response } from "express";
 
-interface TMeta {
-  page?: number;
-  limit?: number;
-  total?: number;
-  totalPage?: number;
-}
-
-interface TResponse<T> {
-  statusCode: number;
-  success: boolean;
+type TResponse <T> = {
+  status: number;
   message: string;
   data: T;
-  meta?: TMeta;
-}
+  meta?: unknown;
+};
 
-export const sendResponse = <T>(
-  res: Response,
-  data: TResponse<T>
-) => {
-  res.status(data.statusCode).json({
-    statusCode: data.statusCode,
-    success: data.success,
-    message: data.message,
-    meta: data.meta,
-    data: data.data,
+export const sendResponse = <T>(res: Response, payload: TResponse<T>) => {
+  const { status, message, data, meta } = payload;
+
+  return res.status(status).json({
+    success: true,
+    message,
+    meta,
+    data,
   });
 };

@@ -1,10 +1,8 @@
 import { Types } from "mongoose";
 
-export enum Role {
-  SUPER_ADMIN = "SUPER_ADMIN",
-  ADMIN = "ADMIN",
-  USER = "USER",
-  GUIDE = "GUIDE",
+export interface IAuthProvider {
+  provider:  "google"| "credential"
+  providerId: string;
 }
 
 export enum IsActive {
@@ -13,10 +11,11 @@ export enum IsActive {
   BLOCKED = "BLOCKED",
 }
 
-
-export interface IAuthProvider {
-  provider: 'google' | 'credentials'; 
-  providerId: string;
+export enum Role {
+  SUPER_ADMIN = "SUPER_ADMIN",
+  ADMIN = "ADMIN",
+  USER = "USER",
+  GUIDE = "GUIDE",
 }
 
 export interface IUser {
@@ -26,15 +25,11 @@ export interface IUser {
   phone?: string;
   picture?: string;
   address?: string;
-
-  isDeleted?: Boolean;
-  isActive?: Boolean;
-  isVerified?: Boolean;
-
+  isDeleted?: boolean;
+  isActive?: IsActive;
+  isVerified?: boolean;
   role: Role;
   auths: IAuthProvider[];
-
   bookings?: Types.ObjectId[];
   guides?: Types.ObjectId[];
 }
-
