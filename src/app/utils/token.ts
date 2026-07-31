@@ -7,6 +7,8 @@ export const generateToken = (payload: JwtPayload, secret: string, expiresIn: st
 }
 
 export const verifyToken = (token: string, secret: string) => {
+   
     const decoded = jwt.verify(token, secret) as JwtPayload;
+
     return decoded
 }
