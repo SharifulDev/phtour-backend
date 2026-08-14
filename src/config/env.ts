@@ -10,10 +10,15 @@ interface ConfigEnviroment {
   NAME: string;
   EMAIL: string;
   PASSWORD: string;
+  SECRET_EXPIRES: string;
+  REFRESH_SECRET: string;
+  REFRESH_EXPIRES: string;
+
+
 }
 
 function loadConfig(): ConfigEnviroment {
-  const requiredKeys = ["PORT", "DB_URL", "ENVIRONMENT", "SECRET","NAME","EMAIL","PASSWORD"];
+  const requiredKeys = ["PORT", "DB_URL", "ENVIRONMENT", "SECRET","NAME","EMAIL","PASSWORD","SECRET_EXPIRES","REFRESH_SECRET","REFRESH_EXPIRES"];
 
   requiredKeys.forEach((key) => {
     if (!process.env[key]) {
@@ -29,6 +34,10 @@ function loadConfig(): ConfigEnviroment {
     NAME: process.env.NAME!,
     EMAIL: process.env.EMAIL!,
     PASSWORD: process.env.PASSWORD!,
+    SECRET_EXPIRES: process.env.SECRET_EXPIRES!,
+    REFRESH_SECRET: process.env.REFRESH_SECRET!,
+    REFRESH_EXPIRES: process.env.REFRESH_EXPIRES!,
+
   };
 }
 

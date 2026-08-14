@@ -15,7 +15,6 @@ import { UserServices } from "./users.services";
 
 const router = Router();
 router.post("/register",validateRequest(createUserValidationSchema), createUser)
-
 router.get("/all",checkAuth(Role.ADMIN, Role.SUPER_ADMIN), getAllUser)
 router.patch("/:id", validateRequest(updateUserValidationSchema),checkAuth(...Object.values(Role)),updateUser)
 const userRoutes = router;

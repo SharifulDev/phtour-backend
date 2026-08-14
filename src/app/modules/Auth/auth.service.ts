@@ -2,11 +2,10 @@ import { StatusCodes } from "http-status-codes";
 import { AppError } from "../../middlewared/appError";
 import { User } from "../users/users.model";
 import bcrypt from "bcrypt";
-import { IUser, Role } from "../users/users.interface";
-import jwt from "jsonwebtoken";
+import { IsActive, IUser, Role } from "../users/users.interface";
+import jwt, { JwtPayload, verify } from "jsonwebtoken";
 import { configEnviroment } from "../../../config/env";
-import { _jwt } from "zod/v4/core";
-import { generateToken } from "../../utils/token";
+import { generateToken, newAccessTokenFromRefreshToken } from "../../utils/token";
 
 const credentialLogin  =async(payload:Pick<IUser, "email" | "password">)=>{
     const {email,password}= payload;
@@ -31,15 +30,54 @@ const credentialLogin  =async(payload:Pick<IUser, "email" | "password">)=>{
         role: isUserExist.role
     }
 
-    const accessToken = generateToken(jwtPayload, configEnviroment.SECRET, "1h");
+    const accessToken = generateToken(jwtPayload, configEnviroment.SECRET, configEnviroment.SECRET_EXPIRES);
+    const refreshToken = generateToken(jwtPayload, configEnviroment.REFRESH_SECRET, configEnviroment.REFRESH_EXPIRES);
+
     return {
-        accessToken
+        accessToken,
+        refreshToken,
+        user:rest,
+        
     }
 }
 
 
 
+const getNewAccessToken  =async(rfToken:string)=>{
+  const newRefreshToken = await newAccessTokenFromRefreshToken(rfToken)
+
+    return {
+        accessToken:newRefreshToken,
+   
+    }
+}
+
+const resetPassword  =async(oldPassword:string, newPassword:string, decodedToken: JwtPayload)=>{
+    const user = await User.findById(decodedToken.id);
+    console.log(user)
+
+    if (!user) {
+        throw new AppError(StatusCodes.BAD_REQUEST, "User Not Found");
+    }
+
+    if (!user.password) {
+        throw new AppError(StatusCodes.INTERNAL_SERVER_ERROR, "User password is not set");
+    }
+    const isMatched = await bcrypt.compare(oldPassword, user.password);
+
+    if (!isMatched) {
+        throw new AppError(StatusCodes.BAD_REQUEST, "Old password is incorrect");
+    }
+
+    user.password = await bcrypt.hash(newPassword, 10);
+    await user.save();
+  
+    return true;
+  }
+
+
+
 
 export  const authentication = {
-    credentialLogin
+    credentialLogin,getNewAccessToken,resetPassword
 }
