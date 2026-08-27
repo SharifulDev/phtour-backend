@@ -76,8 +76,33 @@ const resetPassword  =async(oldPassword:string, newPassword:string, decodedToken
   }
 
 
+ const googleLogin = async (user: any) => {
+    if (!user) {
+        throw new AppError(StatusCodes.BAD_REQUEST, "User Not Found");
+    }
+
+    const userObject = user.toObject();
+    const { password: userPassword, ...rest } = userObject;
+
+    const jwtPayload = {
+        email: user.email,
+        id: user._id,
+        role: user.role
+    }
+
+    const accessToken = generateToken(jwtPayload, configEnviroment.SECRET, configEnviroment.SECRET_EXPIRES);
+    const refreshToken = generateToken(jwtPayload, configEnviroment.REFRESH_SECRET, configEnviroment.REFRESH_EXPIRES);
+
+    return {
+        accessToken,
+        refreshToken,
+        user: rest,
+
+    }
+}
+
 
 
 export  const authentication = {
-    credentialLogin,getNewAccessToken,resetPassword
+    credentialLogin,getNewAccessToken,resetPassword,googleLogin
 }

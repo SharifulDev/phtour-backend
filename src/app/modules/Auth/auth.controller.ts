@@ -4,6 +4,10 @@ import { sendResponse } from "../../utils/sendResponse";
 import { authentication } from "./auth.service";
 import { useAsyncHandler } from "../../utils/useAsync";
 import { setAuthToken } from "../../utils/setuAuthToken";
+import { JwtPayload } from "jsonwebtoken";
+import { AppError } from "../../middlewared/appError";
+import { generateToken } from "../../utils/token";
+import { configEnviroment } from "../../../config/env";
 
 
 export const loginUser = useAsyncHandler(async (req: Request, res: Response) => {
@@ -49,7 +53,7 @@ const decodedToken = req.user;
 const oldPassword = req.body.oldPassword; // Assuming old password is sent in the request body
 const newPassword = req.body.newPassword;
 
-await authentication.resetPassword(oldPassword, newPassword, decodedToken);
+await authentication.resetPassword(oldPassword, newPassword, decodedToken as JwtPayload);
 
 sendResponse(res, {
   status: StatusCodes.OK,
@@ -58,9 +62,29 @@ sendResponse(res, {
 });
 });
 
+ export const googleCallback = useAsyncHandler(
+  async (req: Request, res: Response) => {
+    let redirectTo = req.query.state ? req.query.state as string:"";
+    if (redirectTo.startsWith("/") ) {
+      redirectTo= redirectTo.slice(1);
+    }
+
+    const user = req.user;
+
+    if (!user) {
+      throw new AppError(StatusCodes.NOT_FOUND, "User not Found");
+    }
+
+    const tokenInfo = await authentication.googleLogin(user);
+
+    setAuthToken(res, tokenInfo);
+    res.redirect(`${configEnviroment.FRONTEND_URL}/${redirectTo}`);
+  }
+);
 export const authController = {
     loginUser,
     getNewAccessToken,
     logout,
-    resetPassowrd
+    resetPassowrd,
+    googleCallback
 }
