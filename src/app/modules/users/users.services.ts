@@ -9,9 +9,9 @@ const CreateUser  =async(payload:Pick<IUser, "name" | "email" | "password">)=>{
     const {email, password, ...rest}= payload;
     const isUserExist = await User.findOne({email});
 
-    if(isUserExist) {
-        throw new AppError( StatusCodes.BAD_REQUEST,"User already exists");
-    }
+    // if(isUserExist) {
+    //     throw new AppError( StatusCodes.BAD_REQUEST,"User already exists");
+    // }
 
     const authProvider:IAuthProvider =  {
         provider: "credential",

@@ -8,20 +8,26 @@ import { JwtPayload } from "jsonwebtoken";
 import { AppError } from "../../middlewared/appError";
 import { generateToken } from "../../utils/token";
 import { configEnviroment } from "../../../config/env";
+import passport from "passport";
 
 
-export const loginUser = useAsyncHandler(async (req: Request, res: Response) => {
-  const tokenInfo = await authentication.credentialLogin(req.body);
+export const loginUser = useAsyncHandler(async (req: Request, res: Response, next:NextFunction) => {
+  passport.authenticate("local",  async (err:any, user:any, info:any) => {
 
-  setAuthToken(res, tokenInfo)
+  
+  })(req,res,next)
 
-  sendResponse(res, {
-    status: StatusCodes.OK,
-    message: "User Logged Successfully",
-    data: tokenInfo
-  });
-}
-);
+
+  // const tokenInfo = await authentication.credentialLogin(req.body);
+
+  // setAuthToken(res, tokenInfo)
+
+  // sendResponse(res, {
+  //   status: StatusCodes.OK,
+  //   message: "User Logged Successfully",
+  //   data: tokenInfo
+  // });
+});
 
 export const getNewAccessToken = useAsyncHandler(async (req: Request, res: Response) => {
   const refreshToken = req.cookies.refreshToken

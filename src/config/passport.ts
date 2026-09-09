@@ -9,9 +9,9 @@ import bcrypt from 'bcrypt';
 passport.use(new LocalStrategy({
     usernameField: 'email', 
     passwordField: 'password',
-    passReqToCallback: true
+   
 
-  }, async (req: any, email: string, password: string, done) => {
+  }, async ( email: string, password: string, done) => {
     try {
       const user = await User.findOne({ email });
       if (!user) {
